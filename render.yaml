@@ -6,4 +6,4 @@ services:
     plan: free
     autoDeploy: false
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --reload --port $PORT
+    startCommand: uvicorn app.main:app --reload
