@@ -1,27 +1,58 @@
-# Deploy FastAPI on Render
+# Psycho AI Backend
 
-Use this repo as a template to deploy a Python [FastAPI](https://fastapi.tiangolo.com) service on Render.
+FastAPI backend for generating short AI progress summaries for completed therapy sessions.
 
-See https://render.com/docs/deploy-fastapi or follow the steps below:
+## Setup
 
-## Manual Steps
+```bash
+cd backend
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+cp .env.example .env
+```
 
-1. You may use this repository directly or [create your own repository from this template](https://github.com/render-examples/fastapi/generate) if you'd like to customize the code.
-2. Create a new Web Service on Render.
-3. Specify the URL to your new repository or this repository.
-4. Render will automatically detect that you are deploying a Python service and use `pip` to download the dependencies.
-5. Specify the following as the Start Command.
+Fill `.env` with Supabase keys and `OPENAI_API_KEY`.
 
-    ```shell
-    uvicorn main:app --host 0.0.0.0 --port $PORT
-    ```
+Use the Supabase `service_role` key only on the backend. Never expose it in the frontend.
 
-6. Click Create Web Service.
+## Database
 
-Or simply click:
+Run the SQL migration:
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/render-examples/fastapi)
+```bash
+supabase/migrations/20260608_ai_usage_limits.sql
+```
 
-## Thanks
+You can paste it into Supabase SQL Editor if you are not using the Supabase CLI.
 
-Thanks to [Harish](https://harishgarg.com) for the [inspiration to create a FastAPI quickstart for Render](https://twitter.com/harishkgarg/status/1435084018677010434) and for some sample code!
+## Run locally
+
+```bash
+cd backend
+venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+## Request
+
+Send the same Supabase user access token that your frontend already has:
+
+```http
+POST /ai/session-summary
+Authorization: Bearer <supabase-user-jwt>
+Content-Type: application/json
+
+{
+  "session_id": "session-uuid",
+  "force_regenerate": false
+}
+```
+
+The backend:
+
+1. Verifies the Supabase JWT.
+2. Checks that the session belongs to the authenticated therapist.
+3. Allows only completed sessions.
+4. Enforces monthly summary and token limits.
+5. Calls the LLM.
+6. Saves the result into `sessions.ai_summary`.
+7. Logs usage in `ai_summary_events`.
