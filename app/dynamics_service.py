@@ -56,7 +56,7 @@ def build_dynamics_prompt(
 
 Верни JSON строго в следующем формате:
 {{
-  "progress_summary": "2-3 предложения об общем прогрессе клиента за весь период работы",
+  "dynamics_summary": "2-3 предложения об общем прогрессе клиента за весь период работы",
   "stable_zones": [
     "Описание ресурса или стабильной зоны жизни клиента",
     ...
@@ -116,7 +116,7 @@ async def generate_dynamics_analysis(
 
         analysis_data = {
             "sessions_count": len(sessions),
-            "progress_summary": result_json.get("progress_summary") or "",
+            "dynamics_summary": result_json.get("dynamics_summary") or "",
             "stable_zones": result_json.get("stable_zones") or [],
             "recurring_patterns": result_json.get("recurring_patterns") or {},
             "risk_zones": result_json.get("risk_zones") or "",

@@ -43,7 +43,7 @@ class GenerateSessionSummaryResponse(BaseModel):
 
 class DynamicsAnalysisData(BaseModel):
     sessions_count: int = 0
-    progress_summary: str = ""
+    dynamics_summary: str = ""
     stable_zones: list[str] = Field(default_factory=list)
     recurring_patterns: dict[str, str] = Field(default_factory=dict)
     risk_zones: str = ""

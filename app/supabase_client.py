@@ -145,7 +145,7 @@ class SupabaseClient:
             res = await (
                 self._db.table("ai_dynamics_analysis")
                 .select(
-                    "sessions_count,progress_summary,stable_zones,recurring_patterns,"
+                    "sessions_count,dynamics_summary,stable_zones,recurring_patterns,"
                     "risk_zones,hypothesis"
                 )
                 .eq("client_id", client_id)
