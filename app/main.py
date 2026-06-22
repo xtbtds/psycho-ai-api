@@ -44,7 +44,7 @@ async def create_session_summary(
     settings: Settings = Depends(get_settings),
 ) -> GenerateSessionSummaryResponse:
     token = extract_bearer_token(credentials)
-    supabase = SupabaseClient(settings)
+    supabase = await SupabaseClient.create(settings)
     try:
         user = await supabase.get_user(token)
         result = await generate_session_summary(
@@ -69,7 +69,7 @@ async def create_dynamics_analysis(
     settings: Settings = Depends(get_settings),
 ) -> GenerateDynamicsAnalysisResponse:
     token = extract_bearer_token(credentials)
-    supabase = SupabaseClient(settings)
+    supabase = await SupabaseClient.create(settings)
     try:
         user = await supabase.get_user(token)
         result = await generate_dynamics_analysis(
