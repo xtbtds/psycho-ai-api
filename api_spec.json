@@ -1,0 +1,822 @@
+{
+  "payments": {
+    "required": [
+      "id",
+      "user_id",
+      "provider",
+      "amount",
+      "currency",
+      "status",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "plan_id": {
+        "description": "Note:\nThis is a Foreign Key to `plans.id`.<fk table='plans' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "provider": {
+        "default": "bepaid",
+        "description": "Источник платежа: bepaid — веб-эквайринг, apple_iap — Apple In-App Purchase",
+        "format": "text",
+        "type": "string"
+      },
+      "provider_payment_id": {
+        "format": "text",
+        "type": "string"
+      },
+      "amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "BYN",
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "format": "text",
+        "type": "string"
+      },
+      "paid_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "raw_payload": {
+        "format": "jsonb"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "apple_original_transaction_id": {
+        "description": "Original Transaction ID из Apple In-App Purchase (заполняется только при provider = apple_iap)",
+        "format": "text",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "user_access": {
+    "required": [
+      "id",
+      "user_id",
+      "status",
+      "starts_at",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "plan_id": {
+        "description": "Note:\nThis is a Foreign Key to `plans.id`.<fk table='plans' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "status": {
+        "format": "text",
+        "type": "string"
+      },
+      "starts_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "ends_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "source_payment_id": {
+        "description": "Note:\nThis is a Foreign Key to `payments.id`.<fk table='payments' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "clients": {
+    "required": [
+      "id",
+      "therapist_id",
+      "full_name",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "full_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "phone": {
+        "format": "text",
+        "type": "string"
+      },
+      "email": {
+        "format": "text",
+        "type": "string"
+      },
+      "notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "date_of_birth": {
+        "format": "date",
+        "type": "string"
+      },
+      "therapy_request": {
+        "format": "text",
+        "type": "string"
+      },
+      "therapy_goal": {
+        "format": "text",
+        "type": "string"
+      },
+      "session_frequency": {
+        "default": "1_per_week",
+        "format": "text",
+        "type": "string"
+      },
+      "first_session_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "first_impression": {
+        "format": "text",
+        "type": "string"
+      },
+      "therapist_feelings": {
+        "format": "text",
+        "type": "string"
+      },
+      "setting_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "risk_flags": {
+        "format": "text",
+        "type": "string"
+      },
+      "medications": {
+        "format": "text",
+        "type": "string"
+      },
+      "avatar_color": {
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "default": "ACTIVE",
+        "enum": [
+          "ACTIVE",
+          "ARCHIVED"
+        ],
+        "format": "public.client_status",
+        "type": "string"
+      },
+      "messenger": {
+        "format": "text",
+        "type": "string"
+      },
+      "age": {
+        "format": "integer",
+        "type": "integer"
+      },
+      "marital_status": {
+        "enum": [
+          "single",
+          "married",
+          "divorced",
+          "separated",
+          "widowed",
+          "in_a_relationship",
+          "cohabiting"
+        ],
+        "format": "public.marital_status_type",
+        "type": "string"
+      },
+      "profession": {
+        "format": "text",
+        "type": "string"
+      },
+      "kids_number": {
+        "format": "integer",
+        "type": "integer"
+      },
+      "main_problem": {
+        "format": "text",
+        "type": "string"
+      },
+      "medical_history": {
+        "format": "text",
+        "type": "string"
+      },
+      "current_functioning": {
+        "format": "text",
+        "type": "string"
+      },
+      "resources_and_strong_sides": {
+        "format": "text",
+        "type": "string"
+      },
+      "coping_strategies": {
+        "format": "text",
+        "type": "string"
+      },
+      "chronic_diseases": {
+        "format": "public.chronic_disease_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "frequent_medical_complaints": {
+        "format": "public.medical_complaint_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "setting_price": {
+        "format": "integer",
+        "type": "integer"
+      },
+      "setting_cancel_policy": {
+        "format": "text",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "profiles": {
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "email": {
+        "format": "text",
+        "type": "string"
+      },
+      "full_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "plan": {
+        "default": "free",
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "display_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "profession": {
+        "format": "text",
+        "type": "string"
+      },
+      "therapy_approaches": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "language": {
+        "default": "ru",
+        "format": "text",
+        "type": "string"
+      },
+      "ai_enabled": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "calendar_sync": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "ai_events": {
+    "required": [
+      "id",
+      "therapist_id",
+      "status",
+      "input_tokens",
+      "output_tokens",
+      "total_tokens",
+      "created_at"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `clients.id`.<fk table='clients' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "status": {
+        "format": "text",
+        "type": "string"
+      },
+      "model": {
+        "format": "text",
+        "type": "string"
+      },
+      "input_tokens": {
+        "default": 0,
+        "format": "integer",
+        "type": "integer"
+      },
+      "output_tokens": {
+        "default": 0,
+        "format": "integer",
+        "type": "integer"
+      },
+      "total_tokens": {
+        "default": 0,
+        "format": "integer",
+        "type": "integer"
+      },
+      "error_message": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "CLIENT_DYNAMICS_ANALYSIS",
+          "SESSION_SUMMARY"
+        ],
+        "format": "public.ai_event_type",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "ai_session_summary": {
+    "required": [
+      "session_id",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "session_id": {
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `sessions.id`.<fk table='sessions' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "main_topics": {
+        "format": "jsonb"
+      },
+      "important_moments": {
+        "format": "jsonb"
+      },
+      "risks_and_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "recommendations": {
+        "format": "jsonb"
+      },
+      "next_session_focus": {
+        "format": "text",
+        "type": "string"
+      },
+      "next_session_research_questions": {
+        "format": "jsonb"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "ai_usage_monthly": {
+    "required": [
+      "id",
+      "therapist_id",
+      "month_start",
+      "summaries_used",
+      "tokens_used",
+      "max_summaries",
+      "max_tokens",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "month_start": {
+        "format": "date",
+        "type": "string"
+      },
+      "summaries_used": {
+        "default": 0,
+        "format": "integer",
+        "type": "integer"
+      },
+      "tokens_used": {
+        "default": 0,
+        "format": "integer",
+        "type": "integer"
+      },
+      "max_summaries": {
+        "default": 50,
+        "format": "integer",
+        "type": "integer"
+      },
+      "max_tokens": {
+        "default": 300000,
+        "format": "integer",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "therapist_notes": {
+    "required": [
+      "id",
+      "therapist_id",
+      "title"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "content": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "plans": {
+    "required": [
+      "id",
+      "code",
+      "name",
+      "price",
+      "currency",
+      "duration_days",
+      "is_active",
+      "created_at"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "code": {
+        "format": "text",
+        "type": "string"
+      },
+      "name": {
+        "format": "text",
+        "type": "string"
+      },
+      "price": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "BYN",
+        "format": "text",
+        "type": "string"
+      },
+      "duration_days": {
+        "format": "integer",
+        "type": "integer"
+      },
+      "is_active": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "sessions": {
+    "required": [
+      "id",
+      "therapist_id",
+      "client_id",
+      "session_date"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `clients.id`.<fk table='clients' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "session_date": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "duration_minutes": {
+        "default": 50,
+        "format": "integer",
+        "type": "integer"
+      },
+      "status": {
+        "default": "scheduled",
+        "format": "text",
+        "type": "string"
+      },
+      "price": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "format": {
+        "default": "online",
+        "format": "text",
+        "type": "string"
+      },
+      "client_request": {
+        "format": "public.client_request_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "session_tags": {
+        "format": "public.session_tag_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "topics": {
+        "format": "public.session_topic_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "body_reactions": {
+        "format": "public.body_reaction_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "countertransference": {
+        "format": "public.countertransference_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "defense_mechanisms": {
+        "format": "public.defense_mechanism_type[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "core_need": {
+        "format": "text",
+        "type": "string"
+      },
+      "emotional_background": {
+        "format": "text",
+        "type": "string"
+      },
+      "ai_summary": {
+        "format": "jsonb"
+      },
+      "add_to_calendar": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "session_request": {
+        "format": "text",
+        "type": "string"
+      },
+      "cognitive_distortions": {
+        "format": "text",
+        "type": "string"
+      },
+      "intervention_techniques": {
+        "format": "text",
+        "type": "string"
+      },
+      "new_experience": {
+        "format": "text",
+        "type": "string"
+      },
+      "session_progress": {
+        "enum": [
+          "yes",
+          "no",
+          "partially"
+        ],
+        "format": "public.session_progress_type",
+        "type": "string"
+      },
+      "overall_progress": {
+        "enum": [
+          "yes",
+          "no",
+          "partially"
+        ],
+        "format": "public.overall_progress_type",
+        "type": "string"
+      },
+      "next_steps": {
+        "format": "text",
+        "type": "string"
+      },
+      "homework": {
+        "format": "text",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "client_notes": {
+    "required": [
+      "id",
+      "therapist_id",
+      "client_id",
+      "content"
+    ],
+    "properties": {
+      "id": {
+        "default": "gen_random_uuid()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "therapist_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `clients.id`.<fk table='clients' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "content": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

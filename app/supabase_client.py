@@ -35,7 +35,8 @@ class SupabaseClient:
             "emotional_background,core_need,cognitive_distortions,intervention_techniques,"
             "new_experience,session_progress,overall_progress,next_steps,homework,topics,"
             "session_tags,client_request,defense_mechanisms,body_reactions,countertransference,"
-            "ai_summary,clients!inner(full_name,therapy_request,therapy_goal,main_problem,therapist_id)"
+            "clients!inner(full_name,therapy_request,therapy_goal,main_problem,therapist_id,"
+            "resources_and_strong_sides)"
         )
         rows = await self._rest_get(
             "/sessions",
@@ -48,17 +49,20 @@ class SupabaseClient:
         )
         return rows[0] if rows else None
 
-    async def fetch_previous_sessions(self, client_id: str, therapist_id: str, before_session_date: str) -> list[dict[str, Any]]:
+    async def fetch_previous_sessions(
+        self, client_id: str, therapist_id: str, before_session_date: str
+    ) -> list[dict[str, Any]]:
         select = (
             "id,session_date,title,notes,session_request,emotional_background,core_need,"
             "cognitive_distortions,intervention_techniques,new_experience,session_progress,"
             "overall_progress,next_steps,homework,topics,session_tags,client_request,"
-            "defense_mechanisms,body_reactions,countertransference,ai_summary"
+            "defense_mechanisms,body_reactions,countertransference"
         )
         return await self._rest_get(
             "/sessions",
             params={
                 "client_id": f"eq.{client_id}",
+                "therapist_id": f"eq.{therapist_id}",
                 "status": "eq.completed",
                 "session_date": f"lt.{before_session_date}",
                 "select": select,
@@ -67,14 +71,76 @@ class SupabaseClient:
             },
         )
 
-    async def update_session_summary(self, session_id: str, summary: str) -> None:
-        rows = await self._rest_patch(
-            "/sessions",
-            params={"id": f"eq.{session_id}"},
-            json={"ai_summary": summary},
+    async def fetch_all_client_sessions(
+        self, client_id: str, therapist_id: str
+    ) -> list[dict[str, Any]]:
+        select = (
+            "id,session_date,title,notes,session_request,emotional_background,core_need,"
+            "cognitive_distortions,intervention_techniques,new_experience,session_progress,"
+            "overall_progress,next_steps,homework,topics,client_request,"
+            "defense_mechanisms,body_reactions,countertransference"
         )
-        if not rows:
-            raise SupabaseError("Session summary was generated, but Supabase did not update any session row")
+        return await self._rest_get(
+            "/sessions",
+            params={
+                "client_id": f"eq.{client_id}",
+                "therapist_id": f"eq.{therapist_id}",
+                "status": "eq.completed",
+                "select": select,
+                "order": "session_date.asc",
+                "limit": "50",
+            },
+        )
+
+    async def fetch_client_for_therapist(
+        self, client_id: str, therapist_id: str
+    ) -> dict[str, Any] | None:
+        rows = await self._rest_get(
+            "/clients",
+            params={
+                "id": f"eq.{client_id}",
+                "therapist_id": f"eq.{therapist_id}",
+                "select": "id,full_name,main_problem,therapy_request,therapy_goal,resources_and_strong_sides",
+                "limit": "1",
+            },
+        )
+        return rows[0] if rows else None
+
+    async def fetch_session_summary(self, session_id: str) -> dict[str, Any] | None:
+        rows = await self._rest_get(
+            "/ai_session_summary",
+            params={
+                "session_id": f"eq.{session_id}",
+                "select": "main_topics,important_moments,risks_and_notes,recommendations,"
+                          "next_session_focus,next_session_research_questions",
+                "limit": "1",
+            },
+        )
+        return rows[0] if rows else None
+
+    async def upsert_session_summary(self, session_id: str, data: dict[str, Any]) -> None:
+        await self._rest_upsert(
+            "/ai_session_summary",
+            json={"session_id": session_id, **data},
+        )
+
+    async def fetch_dynamics_analysis(self, client_id: str) -> dict[str, Any] | None:
+        rows = await self._rest_get(
+            "/ai_dynamics_analysis",
+            params={
+                "client_id": f"eq.{client_id}",
+                "select": "sessions_count,progress_summary,stable_zones,recurring_patterns,"
+                          "risk_zones,hypothesis",
+                "limit": "1",
+            },
+        )
+        return rows[0] if rows else None
+
+    async def upsert_dynamics_analysis(self, client_id: str, data: dict[str, Any]) -> None:
+        await self._rest_upsert(
+            "/ai_dynamics_analysis",
+            json={"client_id": client_id, **data},
+        )
 
     async def reserve_quota(
         self,
@@ -113,7 +179,7 @@ class SupabaseClient:
         )
 
     async def log_event(self, payload: dict[str, Any]) -> None:
-        await self._rest_post("/ai_summary_events", json=payload)
+        await self._rest_post("/ai_events", json=payload)
 
     async def _rest_get(self, path: str, params: dict[str, str]) -> Any:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -130,6 +196,19 @@ class SupabaseClient:
                 f"{self.rest_url}{path}",
                 json=json,
                 headers=self._service_headers(),
+            )
+        return self._handle(response)
+
+    async def _rest_upsert(self, path: str, json: dict[str, Any]) -> Any:
+        headers = {
+            **self._service_headers(),
+            "Prefer": "resolution=merge-duplicates,return=representation",
+        }
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                f"{self.rest_url}{path}",
+                json=json,
+                headers=headers,
             )
         return self._handle(response)
 
