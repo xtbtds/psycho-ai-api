@@ -101,11 +101,14 @@ async def generate_dynamics_analysis(
         raise SummaryError("No completed sessions found for this client")
 
     month_start = datetime.now(UTC).date().replace(day=1)
+    db_limits = await supabase.fetch_monthly_limits(therapist_id, month_start)
+    max_summaries = db_limits["monthly_request_limit"] if db_limits["monthly_request_limit"] is not None else settings.monthly_summary_limit
+    max_tokens = db_limits["monthly_token_limit"] if db_limits["monthly_token_limit"] is not None else settings.monthly_token_limit
     quota = await supabase.reserve_quota(
         therapist_id=therapist_id,
         month_start=month_start,
-        max_summaries=settings.monthly_summary_limit,
-        max_tokens=settings.monthly_token_limit,
+        max_summaries=max_summaries,
+        max_tokens=max_tokens,
     )
     if not quota.get("allowed"):
         raise SummaryError(quota.get("reason", "AI quota exceeded"))

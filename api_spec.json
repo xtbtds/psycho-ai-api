@@ -477,10 +477,10 @@
       "id",
       "therapist_id",
       "month_start",
-      "summaries_used",
-      "tokens_used",
-      "max_summaries",
-      "max_tokens",
+      "monthly_requests_used",
+      "monthly_tokens_used",
+      "monthly_request_limit",
+      "monthly_token_limit",
       "created_at",
       "updated_at"
     ],
@@ -499,25 +499,76 @@
         "format": "date",
         "type": "string"
       },
-      "summaries_used": {
+      "monthly_requests_used": {
         "default": 0,
         "format": "integer",
         "type": "integer"
       },
-      "tokens_used": {
+      "monthly_tokens_used": {
         "default": 0,
         "format": "integer",
         "type": "integer"
       },
-      "max_summaries": {
+      "monthly_request_limit": {
         "default": 50,
         "format": "integer",
         "type": "integer"
       },
-      "max_tokens": {
+      "monthly_token_limit": {
         "default": 300000,
         "format": "integer",
         "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "ai_dynamics_analysis": {
+    "required": [
+      "client_id",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "client_id": {
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `clients.id`.<fk table='clients' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "sessions_count": {
+        "format": "integer",
+        "type": "integer"
+      },
+      "dynamics_summary": {
+        "format": "text",
+        "type": "string"
+      },
+      "monthly_progress": {
+        "format": "text",
+        "type": "string"
+      },
+      "stable_zones": {
+        "format": "jsonb"
+      },
+      "recurring_patterns": {
+        "format": "jsonb"
+      },
+      "risk_zones": {
+        "format": "text",
+        "type": "string"
+      },
+      "hypothesis": {
+        "format": "text",
+        "type": "string"
       },
       "created_at": {
         "default": "now()",

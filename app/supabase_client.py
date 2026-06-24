@@ -166,6 +166,27 @@ class SupabaseClient:
         except APIError as exc:
             raise SupabaseError(f"Supabase error: {exc}") from exc
 
+    async def fetch_monthly_limits(
+        self, therapist_id: str, month_start: date
+    ) -> dict[str, int | None]:
+        try:
+            res = await (
+                self._db.table("ai_usage_monthly")
+                .select("monthly_request_limit,monthly_token_limit")
+                .eq("therapist_id", therapist_id)
+                .eq("month_start", month_start.isoformat())
+                .limit(1)
+                .execute()
+            )
+        except APIError as exc:
+            raise SupabaseError(f"Supabase error: {exc}") from exc
+        if res.data:
+            return {
+                "monthly_request_limit": res.data[0].get("monthly_request_limit"),
+                "monthly_token_limit": res.data[0].get("monthly_token_limit"),
+            }
+        return {"monthly_request_limit": None, "monthly_token_limit": None}
+
     async def reserve_quota(
         self,
         therapist_id: str,
